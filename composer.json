@@ -1,0 +1,26 @@
+{
+    "name": "fede72/librerie-personali",
+    "description": "Librerie PHP condivise tra i progetti Falesia (Monitor, Agent, Falesia): gestione pianificazioni cron / Utilita di pianificazione di Windows.",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.2",
+        "ext-json": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11 || ^12"
+    },
+    "autoload": {
+        "psr-4": {
+            "LibreriePersonali\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "LibreriePersonali\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
