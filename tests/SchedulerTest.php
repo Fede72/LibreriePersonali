@@ -165,4 +165,16 @@ final class SchedulerTest extends TestCase
         $this->assertSame($t->cronMarker, $again->cronMarker);
     }
 
+    public function testMacOsCrontabOutputIsHandled(): void
+    {
+        $t = $this->target();
+        $cron = new CronDriver($t, static function (array $args, string $input): array {
+            if ($args === ['-l']) return [1, "crontab: no crontab for username\n"];
+            return [0, ''];
+        }, true);
+        $view = $cron->view();
+        $this->assertTrue($view['available']);
+        $this->assertSame('', $view['error']);
+        $this->assertCount(2, $view['jobs']);
+    }
 }

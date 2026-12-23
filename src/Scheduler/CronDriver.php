@@ -24,7 +24,7 @@ final class CronDriver
 
     public function available(): bool
     {
-        return $this->available ?? (PHP_OS_FAMILY === 'Linux' && is_executable(self::CRONTAB) && function_exists('proc_open'));
+        return $this->available ?? (in_array(PHP_OS_FAMILY, ['Linux', 'Darwin', 'BSD'], true) && is_executable(self::CRONTAB) && function_exists('proc_open'));
     }
 
     public function verifyCommand(): string
@@ -148,8 +148,15 @@ final class CronDriver
             if ($lines) {
                 $updated = rtrim($other, "\n") . "\n" . $this->t->beginMarker() . "\n" . implode("\n", $lines) . "\n" . $this->t->endMarker() . "\n";
             }
-            [$code] = $this->run(['-'], $updated);
-            if ($code !== 0) throw new SchedulerException($this->t->text('cron_rejected'));
+            [$code, $output] = $this->run(['-'], $updated);
+            if ($code !== 0) {
+                $err = trim($output);
+                throw new SchedulerException($this->t->text('cron_rejected') . ($err !== '' ? ': ' . $err : ''));
+            }
+            [$readOther, $readInstalled] = $this->split($this->read());
+            if ($readInstalled != $jobs) {
+                throw new SchedulerException($this->t->text('cron_rejected'));
+            }
         } finally {
             fclose($lock);
         }
@@ -218,7 +225,7 @@ final class CronDriver
     {
         [$code, $output] = $this->run(['-l']);
         if ($code === 0) return $output;
-        if ($code === 1 && str_starts_with(trim($output), 'no crontab for ')) return '';
+        if ($code === 1 && str_contains($output, 'no crontab for ')) return '';
         throw new RuntimeException('Cannot read crontab');
     }
 
